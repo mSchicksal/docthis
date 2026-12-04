@@ -22,13 +22,13 @@ Agent Skills support.
 Preview the skill before installing it:
 
 ```bash
-gh skill preview mSchicksal/docthis docthis
+gh skill preview mSchicksal/docthis docthis --allow-hidden-dirs
 ```
 
 Install it for all your projects:
 
 ```bash
-gh skill install mSchicksal/docthis docthis --scope user
+gh skill install mSchicksal/docthis docthis --scope user --allow-hidden-dirs
 ```
 
 Restart or reload VS Code if the skill is not detected immediately.
@@ -62,7 +62,7 @@ To share a specific version with a team, install the skill at project scope
 instead:
 
 ```bash
-gh skill install mSchicksal/docthis docthis --scope project
+gh skill install mSchicksal/docthis docthis --scope project --allow-hidden-dirs
 ```
 
 This stores the skill in the repository's `.github/skills` directory, where it
