@@ -78,6 +78,7 @@ Format: `<type>:<slug>`, lowercase kebab-case, ASCII only.
 | `endpoint`     | `endpoint:post:/orders/{param}/cancel` | Method lowercased, path with parameters normalized to `{param}` |
 | `table`        | `table:orders`                         | Physical name in the store                                      |
 | `event`        | `event:orders-created`                 | Topic, queue, or subject name                                   |
+| `state`        | `state:order-shipped`                   | Explicit state in an entity lifecycle                            |
 | `external`     | `external:stripe`                      | Third-party system                                              |
 | `rule`         | `rule:orders-cancel-after-shipped`     | Business rule, kebab-case statement                             |
 | `adr`          | `adr:0007-use-kafka`                   | ADR file number and title                                       |
@@ -156,6 +157,14 @@ An edge is kept while at least one supporting evidence ID is `active`.
 | `SUPERSEDES`    | Newer decision replaces older                               | adr → adr                                                                  |
 | `REFERENCES`    | Explicit link or mention in a document                      | evidence → any node or evidence                                            |
 | `CONTRADICTS`   | Two sources make incompatible claims about the same subject | rule, adr, microservice, component, concept → same type                    |
+| `CALLS`          | One runtime unit invokes another unit or endpoint          | component, microservice → component, microservice, endpoint     |
+| `PUBLISHES`      | Unit publishes an event                                    | component, microservice → event                                 |
+| `CONSUMES`       | Unit subscribes to an event                                | component, microservice → event                                 |
+| `EXTENDS`        | Type inherits from another type                            | component → component                                           |
+| `IMPLEMENTS`     | Type implements an interface or contract                  | component → component, concept                                  |
+| `HAS_STATE`      | Domain entity or service declares a state                  | component, microservice, concept → state                        |
+| `TRANSITIONS_TO` | State transition                                           | state → state                                                   |
+| `FOREIGN_KEY_TO` | Database foreign-key relationship                          | table → table                                                   |
 
 Do not create edges outside this vocabulary. If a relation does not fit, record
 it as a `concept` node and use `USES` or `REFERENCES`, or list it under unresolved
@@ -322,11 +331,21 @@ Rendered from the graph in this order. Keep headings exact.
 
 ## Architecture Diagram
 
+## Component Diagram
+
+## Class Diagram
+
 ## Decisions (ADRs)
 
 ## Key Concepts
 
 ## Cross-Repository Dependencies
+
+## Key Interaction Sequence Diagrams
+
+## State Lifecycle Diagrams
+
+## Entity-Relationship Diagram
 
 ## Risks, Gaps, and Unresolved Candidates
 
@@ -346,19 +365,69 @@ Each section and block in the generated file carries its own ID. Put the
 
 ### Diagrams
 
-Diagrams are generated from the edge list, not written freehand.
+Diagrams are required deliverables, not optional decoration. Analyze source code,
+Markdown, schemas, and configuration for structural relationships and render
+every diagram type supported by evidence. Do not restrict diagram generation to
+relationships already present in the graph: extract the required typed edges
+from code evidence, then render the graph.
 
-- Use `flowchart LR` for architecture and dependencies, `classDiagram` for
-  domain types, `erDiagram` for tables and foreign keys, `sequenceDiagram` for
-  a business flow, and `stateDiagram-v2` for an entity lifecycle.
-- Label every edge with its type and, where known, the protocol or event:
-  `-->|DEPENDS_ON: POST /payments (JSON)|`.
+#### Required diagram checklist
+
+For every analyzed software repository, generate:
+
+1. **Architecture diagram** (`flowchart LR`): always include the repository,
+   discovered applications/services, external dependencies, and data stores.
+   A single-repository system still gets a diagram showing its deployable unit
+   and its evidenced dependencies. If there are no evidenced dependencies, show
+   the system boundary and its internal units rather than omitting the diagram.
+2. **Component diagram** (`flowchart TD`): include when source layout or code
+   reveals modules, layers, adapters, controllers, workers, or other distinct
+   components. Show containment and dependency/call relationships.
+3. **Class/domain diagram** (`classDiagram`): include when code defines classes,
+   interfaces, domain entities, or explicit type relationships. Show inheritance,
+   implementation, and associations when evidenced.
+4. **Sequence diagram** (`sequenceDiagram`): include at least one for each
+   primary use case or critical flow discoverable from routes, handlers, jobs,
+   event consumers/producers, and service calls. Show the real participants,
+   request/event, response, and significant branch or failure path.
+5. **ER diagram** (`erDiagram`): include when schemas, ORM models, or migrations
+   define persisted tables/entities. Include evidenced foreign keys and cardinality.
+6. **State diagram** (`stateDiagram-v2`): include for each important entity with
+   explicit statuses or transitions in code or documentation.
+
+Do not invent elements to satisfy the checklist. If a type is not supported,
+omit only that type and state under the corresponding heading which sources
+were checked and why evidence was insufficient. Never omit a supported diagram.
+For repositories with no software source (documentation-only scope), generate
+diagrams from documented components and relationships where available and state
+when the documentation does not support one.
+
+#### Diagram construction rules
+
+- **Architecture flowchart edges:** use `CONTAINS`, `DEPENDS_ON`, `CALLS`,
+  `EXPOSES`, `READS_FROM`, `WRITES_TO`, `PUBLISHES`, and `CONSUMES` as supported.
+- **Component flowchart edges:** use `CONTAINS`, `USES`, and `CALLS`.
+- **Class diagram edges:** use `EXTENDS`, `IMPLEMENTS`, and `USES` only when the
+  corresponding code relationship is evidenced. Include class attributes or
+  method signatures only when found in code.
+- **Sequence diagrams:** order messages by execution path. Use `CALLS` for
+  synchronous invocations and `PUBLISHES` / `CONSUMES` for asynchronous
+  interactions. Label messages with the protocol, endpoint, event, or command.
+  Add `alt` / `opt` blocks for evidenced branches and failures.
+- **ER diagrams:** use `FOREIGN_KEY_TO` or schema evidence for relationships.
+  Mark cardinality from constraints; do not infer it from naming alone.
+- **State diagrams:** derive nodes from `state` nodes and edges from
+  `TRANSITIONS_TO`. Add transition guards only when explicitly evidenced.
 - Generate node labels from `name`. Map each ID to a Mermaid-safe identifier
   (`n1`, `n2`, …) and show the canonical ID in the label when names collide.
+- Cite every diagram with evidence links immediately below it. Each node and edge
+  must be traceable to one or more evidence IDs.
 - Do not add colors, `classDef`, or style directives. Structure and edge labels
   carry the meaning.
-- Only emit a diagram when it has at least one edge of its relevant types. Split
-  diagrams with more than about 20 nodes.
+- Split diagrams with more than about 20 nodes into focused diagrams; do not
+  remove the diagram or hide relationships to meet the size guideline.
+- Keep each Mermaid block syntactically valid and ensure every referenced node
+  is declared.
 
 ## Source of Truth Rules
 
@@ -421,7 +490,12 @@ When an agent answers questions from the graph, the system prompt must require:
    types allowed by the table, every edge evidence ID present, every quote verified.
 5. Write `.docthis/graph/*` and `index.json`.
 6. Render `PROJECT_CONTEXT.md` from the graph.
-7. Report: counts of nodes and edges by type, rejected quotes, unresolved
+7. Validate the diagram checklist against code and documentation evidence.
+   Confirm every supported diagram is present, citeable, syntactically valid,
+   and contains no unsupported nodes or edges. A missing supported diagram is a
+   failed output; add it before finishing.
+8. Report: counts of nodes and edges by type, diagrams generated by type,
+   diagram types omitted with evidence-based reasons, rejected quotes, unresolved
    candidates, and removed or stale evidence since the last run.
 
 ## User Instructions
