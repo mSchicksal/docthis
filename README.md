@@ -1,12 +1,15 @@
 # DocThis
 
 DocThis is an Agent Skill that analyzes one or more GitHub repositories and
-generates a single interactive HTML document covering:
+generates a `PROJECT_CONTEXT.md` document covering:
 
-- Business purpose and use cases
-- Business rules and domain lifecycles
-- Architecture and repository integrations
-- Mermaid architecture, sequence, and state diagrams
+- Business purpose, actors, and use cases
+- Domain model, business rules, and lifecycles
+- Technology stack, project assembly, and CI/CD
+- Architecture, inter-repository protocols, and data ownership
+- A typed knowledge graph (components, microservices, endpoints, tables, business
+  rules, ADRs, concepts) with evidence nodes and stable IDs for every document
+  section and block
 
 It is a declarative skill, not a standalone application. It has no runtime
 dependencies. The skill definition is [`SKILL.md`](.github/skills/docthis/SKILL.md).
@@ -46,15 +49,16 @@ Use the docthis skill to analyze:
 Focus on payment processing and order cancellation.
 ```
 
-DocThis produces a single `.html` file that can be opened in any browser.
-Mermaid is loaded from a CDN, so the generated diagrams require Internet
-access.
+DocThis writes `PROJECT_CONTEXT.md` in English, rendered from a knowledge graph in
+`.docthis/graph/`:
 
-Generated reports can be checked with the bundled validator:
+- `nodes.jsonl`: knowledge and evidence nodes.
+- `edges.jsonl`: typed edges such as `DEPENDS_ON`, `DEFINES_RULE`,
+  `DOCUMENTED_IN`, `SUPERSEDES`, and `REFERENCES`.
+- `index.json`: last indexed commit and file hashes for incremental runs.
 
-```bash
-python3 .github/skills/docthis/scripts/validate_report.py docthis-documentation.html
-```
+Each section and block has a stable ID such as `docs/auth.md#jwt-refresh`.
+Mermaid diagrams are generated from the graph and render natively on GitHub.
 
 ### Install in a project
 
