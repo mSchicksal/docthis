@@ -48,12 +48,12 @@ The files can be loaded into a graph database with `MERGE` on `id`.
 
 ### Evidence IDs (stable, human-readable)
 
-| Level | Format | Example |
-|-------|--------|---------|
-| File | `<repo-relative path>` | `docs/auth.md` |
-| Section | `<path>#<heading-slug>` | `docs/auth.md#jwt-refresh` |
-| Block | `<path>#<heading-slug>/b-<hash8>` | `docs/auth.md#jwt-refresh/b-3f9a1c2d` |
-| Code | `<repo>:<path>#<symbol-or-route>` | `orders-service:src/routes/orders.ts#POST /orders/{id}/cancel` |
+| Level   | Format                            | Example                                                        |
+| ------- | --------------------------------- | -------------------------------------------------------------- |
+| File    | `<repo-relative path>`            | `docs/auth.md`                                                 |
+| Section | `<path>#<heading-slug>`           | `docs/auth.md#jwt-refresh`                                     |
+| Block   | `<path>#<heading-slug>/b-<hash8>` | `docs/auth.md#jwt-refresh/b-3f9a1c2d`                          |
+| Code    | `<repo>:<path>#<symbol-or-route>` | `orders-service:src/routes/orders.ts#POST /orders/{id}/cancel` |
 
 - **Heading slug**: GitHub rules: lowercase, punctuation removed, spaces to
   hyphens. Duplicate headings in one file get `-1`, `-2` suffixes in document order.
@@ -70,18 +70,18 @@ The files can be loaded into a graph database with `MERGE` on `id`.
 
 Format: `<type>:<slug>`, lowercase kebab-case, ASCII only.
 
-| Type | Example | Rule |
-|------|---------|------|
-| `repository` | `repository:orders-service` | Repository name |
-| `microservice` | `microservice:auth-service` | Deployable unit |
-| `component` | `component:jwt-validator` | Module or class inside a unit |
-| `endpoint` | `endpoint:post:/orders/{param}/cancel` | Method lowercased, path with parameters normalized to `{param}` |
-| `table` | `table:orders` | Physical name in the store |
-| `event` | `event:orders-created` | Topic, queue, or subject name |
-| `external` | `external:stripe` | Third-party system |
-| `rule` | `rule:orders-cancel-after-shipped` | Business rule, kebab-case statement |
-| `adr` | `adr:0007-use-kafka` | ADR file number and title |
-| `concept` | `concept:refresh-token` | Key domain or technical term |
+| Type           | Example                                | Rule                                                            |
+| -------------- | -------------------------------------- | --------------------------------------------------------------- |
+| `repository`   | `repository:orders-service`            | Repository name                                                 |
+| `microservice` | `microservice:auth-service`            | Deployable unit                                                 |
+| `component`    | `component:jwt-validator`              | Module or class inside a unit                                   |
+| `endpoint`     | `endpoint:post:/orders/{param}/cancel` | Method lowercased, path with parameters normalized to `{param}` |
+| `table`        | `table:orders`                         | Physical name in the store                                      |
+| `event`        | `event:orders-created`                 | Topic, queue, or subject name                                   |
+| `external`     | `external:stripe`                      | Third-party system                                              |
+| `rule`         | `rule:orders-cancel-after-shipped`     | Business rule, kebab-case statement                             |
+| `adr`          | `adr:0007-use-kafka`                   | ADR file number and title                                       |
+| `concept`      | `concept:refresh-token`                | Key domain or technical term                                    |
 
 ## Node and Edge Schema
 
@@ -91,19 +91,32 @@ Each line of `nodes.jsonl` is one compact JSON object. The examples below are
 pretty-printed for readability.
 
 ```json
-{"id":"microservice:auth-service","type":"microservice","name":"Auth Service",
- "aliases":["AuthService","auth-service","Servicio de Autenticación"],
- "summary":"Issues and rotates JWT access and refresh tokens.",
- "status":"active","evidence":["docs/auth.md#jwt-refresh/b-3f9a1c2d"]}
+{
+  "id": "microservice:auth-service",
+  "type": "microservice",
+  "name": "Auth Service",
+  "aliases": ["AuthService", "auth-service", "Servicio de Autenticación"],
+  "summary": "Issues and rotates JWT access and refresh tokens.",
+  "status": "active",
+  "evidence": ["docs/auth.md#jwt-refresh/b-3f9a1c2d"]
+}
 ```
 
 Evidence nodes use the same file with `"type":"evidence"`, plus:
 
 ```json
-{"id":"docs/auth.md#jwt-refresh/b-3f9a1c2d","type":"evidence","level":"block",
- "path":"docs/auth.md","repo":"auth-service","heading":"JWT Refresh",
- "content_hash":"3f9a1c2d9e0b...","commit":"a1b2c3d","status":"active",
- "text":"Refresh tokens are rotated on every use."}
+{
+  "id": "docs/auth.md#jwt-refresh/b-3f9a1c2d",
+  "type": "evidence",
+  "level": "block",
+  "path": "docs/auth.md",
+  "repo": "auth-service",
+  "heading": "JWT Refresh",
+  "content_hash": "3f9a1c2d9e0b...",
+  "commit": "a1b2c3d",
+  "status": "active",
+  "text": "Refresh tokens are rotated on every use."
+}
 ```
 
 `status` is `active`, `stale` (source changed, pending re-extraction), or
@@ -112,32 +125,37 @@ Evidence nodes use the same file with `"type":"evidence"`, plus:
 ### Edge (JSON Lines)
 
 ```json
-{"id":"e:microservice:auth-service:DEFINES_RULE:rule:refresh-rotation",
- "source":"microservice:auth-service","type":"DEFINES_RULE",
- "target":"rule:refresh-rotation","confidence":0.92,
- "quote":"Refresh tokens are rotated on every use.",
- "evidence":["docs/auth.md#jwt-refresh/b-3f9a1c2d"],"status":"active"}
+{
+  "id": "e:microservice:auth-service:DEFINES_RULE:rule:refresh-rotation",
+  "source": "microservice:auth-service",
+  "type": "DEFINES_RULE",
+  "target": "rule:refresh-rotation",
+  "confidence": 0.92,
+  "quote": "Refresh tokens are rotated on every use.",
+  "evidence": ["docs/auth.md#jwt-refresh/b-3f9a1c2d"],
+  "status": "active"
+}
 ```
 
 An edge is kept while at least one supporting evidence ID is `active`.
 
 ### Closed edge vocabulary
 
-| Edge | Meaning | Allowed source → target |
-|------|---------|-------------------------|
-| `CONTAINS` | Structural containment | repository → microservice; microservice → component |
-| `EXPOSES` | Interface offered | microservice, component → endpoint, event |
-| `READS_FROM` | Read dependency on a store | microservice, component → table |
-| `WRITES_TO` | Write dependency on a store | microservice, component → table |
-| `OWNS` | Authoritative owner of data or contract | microservice, repository → table, endpoint, event, rule |
-| `USES` | Functional use of another unit | component, microservice → component, microservice, concept |
-| `DEPENDS_ON` | Runtime or build dependency | repository, microservice, component → microservice, external, event, table |
-| `CONSTRAINS` | Rule limits a behavior | rule → endpoint, table, microservice, component, concept |
-| `DEFINES_RULE` | Source establishes a rule | microservice, component, concept, adr → rule |
-| `DOCUMENTED_IN` | Knowledge is described in evidence | any knowledge node → evidence |
-| `SUPERSEDES` | Newer decision replaces older | adr → adr |
-| `REFERENCES` | Explicit link or mention in a document | evidence → any node or evidence |
-| `CONTRADICTS` | Two sources make incompatible claims about the same subject | rule, adr, microservice, component, concept → same type |
+| Edge            | Meaning                                                     | Allowed source → target                                                    |
+| --------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `CONTAINS`      | Structural containment                                      | repository → microservice; microservice → component                        |
+| `EXPOSES`       | Interface offered                                           | microservice, component → endpoint, event                                  |
+| `READS_FROM`    | Read dependency on a store                                  | microservice, component → table                                            |
+| `WRITES_TO`     | Write dependency on a store                                 | microservice, component → table                                            |
+| `OWNS`          | Authoritative owner of data or contract                     | microservice, repository → table, endpoint, event, rule                    |
+| `USES`          | Functional use of another unit                              | component, microservice → component, microservice, concept                 |
+| `DEPENDS_ON`    | Runtime or build dependency                                 | repository, microservice, component → microservice, external, event, table |
+| `CONSTRAINS`    | Rule limits a behavior                                      | rule → endpoint, table, microservice, component, concept                   |
+| `DEFINES_RULE`  | Source establishes a rule                                   | microservice, component, concept, adr → rule                               |
+| `DOCUMENTED_IN` | Knowledge is described in evidence                          | any knowledge node → evidence                                              |
+| `SUPERSEDES`    | Newer decision replaces older                               | adr → adr                                                                  |
+| `REFERENCES`    | Explicit link or mention in a document                      | evidence → any node or evidence                                            |
+| `CONTRADICTS`   | Two sources make incompatible claims about the same subject | rule, adr, microservice, component, concept → same type                    |
 
 Do not create edges outside this vocabulary. If a relation does not fit, record
 it as a `concept` node and use `USES` or `REFERENCES`, or list it under unresolved
@@ -178,7 +196,11 @@ response must match this shape:
 ```json
 {
   "entities": [
-    {"type": "microservice", "name": "Auth Service", "aliases": ["AuthService"]}
+    {
+      "type": "microservice",
+      "name": "Auth Service",
+      "aliases": ["AuthService"]
+    }
   ],
   "relations": [
     {
@@ -281,29 +303,41 @@ Rendered from the graph in this order. Keep headings exact.
 
 > One-paragraph summary.
 
-**Scope:** <repositories with links>  **Generated:** <YYYY-MM-DD> at <commit>
+**Scope:** <repositories with links> **Generated:** <YYYY-MM-DD> at <commit>
 **Focus:** <user focus or "Full system">
 
 ## Overview
+
 ## Repositories and Microservices
+
 ## Components
+
 ## Endpoints
+
 ## Data Model (tables and ownership)
+
 ## Events and External Systems
+
 ## Business Rules
+
 ## Architecture Diagram
+
 ## Decisions (ADRs)
+
 ## Key Concepts
+
 ## Cross-Repository Dependencies
+
 ## Risks, Gaps, and Unresolved Candidates
+
 ## Evidence Index
 ```
 
 Each table row includes the node ID in code format and a link to its evidence:
 
 ```markdown
-| ID | Name | Summary | Evidence |
-|----|------|---------|----------|
+| ID                      | Name                         | Summary                                            | Evidence                                             |
+| ----------------------- | ---------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
 | `rule:refresh-rotation` | Refresh tokens rotate on use | Old token is invalidated when a new one is issued. | [docs/auth.md#jwt-refresh](docs/auth.md#jwt-refresh) |
 ```
 
