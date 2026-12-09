@@ -1,5 +1,5 @@
 ---
-name: docthis-local
+name: docthis
 description: Analyze GitHub repositories and Markdown documentation to produce PROJECT_CONTEXT.md and a typed, evidence-traced knowledge graph (components, microservices, endpoints, tables, events, business rules, ADRs, concepts) with stable IDs for every document section and block.
 ---
 
@@ -78,7 +78,7 @@ Format: `<type>:<slug>`, lowercase kebab-case, ASCII only.
 | `endpoint`     | `endpoint:post:/orders/{param}/cancel` | Method lowercased, path with parameters normalized to `{param}` |
 | `table`        | `table:orders`                         | Physical name in the store                                      |
 | `event`        | `event:orders-created`                 | Topic, queue, or subject name                                   |
-| `state`        | `state:order-shipped`                   | Explicit state in an entity lifecycle                            |
+| `state`        | `state:order-shipped`                  | Explicit state in an entity lifecycle                           |
 | `external`     | `external:stripe`                      | Third-party system                                              |
 | `rule`         | `rule:orders-cancel-after-shipped`     | Business rule, kebab-case statement                             |
 | `adr`          | `adr:0007-use-kafka`                   | ADR file number and title                                       |
@@ -142,29 +142,29 @@ An edge is kept while at least one supporting evidence ID is `active`.
 
 ### Closed edge vocabulary
 
-| Edge            | Meaning                                                     | Allowed source → target                                                    |
-| --------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `CONTAINS`      | Structural containment                                      | repository → microservice; microservice → component                        |
-| `EXPOSES`       | Interface offered                                           | microservice, component → endpoint, event                                  |
-| `READS_FROM`    | Read dependency on a store                                  | microservice, component → table                                            |
-| `WRITES_TO`     | Write dependency on a store                                 | microservice, component → table                                            |
-| `OWNS`          | Authoritative owner of data or contract                     | microservice, repository → table, endpoint, event, rule                    |
-| `USES`          | Functional use of another unit                              | component, microservice → component, microservice, concept                 |
-| `DEPENDS_ON`    | Runtime or build dependency                                 | repository, microservice, component → microservice, external, event, table |
-| `CONSTRAINS`    | Rule limits a behavior                                      | rule → endpoint, table, microservice, component, concept                   |
-| `DEFINES_RULE`  | Source establishes a rule                                   | microservice, component, concept, adr → rule                               |
-| `DOCUMENTED_IN` | Knowledge is described in evidence                          | any knowledge node → evidence                                              |
-| `SUPERSEDES`    | Newer decision replaces older                               | adr → adr                                                                  |
-| `REFERENCES`    | Explicit link or mention in a document                      | evidence → any node or evidence                                            |
-| `CONTRADICTS`   | Two sources make incompatible claims about the same subject | rule, adr, microservice, component, concept → same type                    |
-| `CALLS`          | One runtime unit invokes another unit or endpoint          | component, microservice → component, microservice, endpoint     |
-| `PUBLISHES`      | Unit publishes an event                                    | component, microservice → event                                 |
-| `CONSUMES`       | Unit subscribes to an event                                | component, microservice → event                                 |
-| `EXTENDS`        | Type inherits from another type                            | component → component                                           |
-| `IMPLEMENTS`     | Type implements an interface or contract                  | component → component, concept                                  |
-| `HAS_STATE`      | Domain entity or service declares a state                  | component, microservice, concept → state                        |
-| `TRANSITIONS_TO` | State transition                                           | state → state                                                   |
-| `FOREIGN_KEY_TO` | Database foreign-key relationship                          | table → table                                                   |
+| Edge             | Meaning                                                     | Allowed source → target                                                    |
+| ---------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `CONTAINS`       | Structural containment                                      | repository → microservice; microservice → component                        |
+| `EXPOSES`        | Interface offered                                           | microservice, component → endpoint, event                                  |
+| `READS_FROM`     | Read dependency on a store                                  | microservice, component → table                                            |
+| `WRITES_TO`      | Write dependency on a store                                 | microservice, component → table                                            |
+| `OWNS`           | Authoritative owner of data or contract                     | microservice, repository → table, endpoint, event, rule                    |
+| `USES`           | Functional use of another unit                              | component, microservice → component, microservice, concept                 |
+| `DEPENDS_ON`     | Runtime or build dependency                                 | repository, microservice, component → microservice, external, event, table |
+| `CONSTRAINS`     | Rule limits a behavior                                      | rule → endpoint, table, microservice, component, concept                   |
+| `DEFINES_RULE`   | Source establishes a rule                                   | microservice, component, concept, adr → rule                               |
+| `DOCUMENTED_IN`  | Knowledge is described in evidence                          | any knowledge node → evidence                                              |
+| `SUPERSEDES`     | Newer decision replaces older                               | adr → adr                                                                  |
+| `REFERENCES`     | Explicit link or mention in a document                      | evidence → any node or evidence                                            |
+| `CONTRADICTS`    | Two sources make incompatible claims about the same subject | rule, adr, microservice, component, concept → same type                    |
+| `CALLS`          | One runtime unit invokes another unit or endpoint           | component, microservice → component, microservice, endpoint                |
+| `PUBLISHES`      | Unit publishes an event                                     | component, microservice → event                                            |
+| `CONSUMES`       | Unit subscribes to an event                                 | component, microservice → event                                            |
+| `EXTENDS`        | Type inherits from another type                             | component → component                                                      |
+| `IMPLEMENTS`     | Type implements an interface or contract                    | component → component, concept                                             |
+| `HAS_STATE`      | Domain entity or service declares a state                   | component, microservice, concept → state                                   |
+| `TRANSITIONS_TO` | State transition                                            | state → state                                                              |
+| `FOREIGN_KEY_TO` | Database foreign-key relationship                           | table → table                                                              |
 
 Do not create edges outside this vocabulary. If a relation does not fit, record
 it as a `concept` node and use `USES` or `REFERENCES`, or list it under unresolved
